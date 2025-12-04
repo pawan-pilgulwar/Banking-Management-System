@@ -1,6 +1,10 @@
 import os
 
 class Config:
+    # Environment
+    FLASK_ENV = os.environ.get('FLASK_ENV', 'development')
+    IS_PRODUCTION = FLASK_ENV == 'production'
+    
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
     
     # MySQL Database Configuration
