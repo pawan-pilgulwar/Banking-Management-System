@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Loans - Admin{% endblock %}
+
+{% block content %}
+<div class="flex">
+    <aside class="w-64 bg-gray-800 text-white min-h-screen p-4">
+        <div class="mb-8">
+            <h3 class="text-xl font-bold">Admin Panel</h3>
+        </div>
+        <nav>
+            <a href="{{ url_for('admin.dashboard') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+            </a>
+            <a href="{{ url_for('admin.customers') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-users mr-2"></i>Customers
+            </a>
+            <a href="{{ url_for('admin.transactions') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-exchange-alt mr-2"></i>Transactions
+            </a>
+            <a href="{{ url_for('admin.loans') }}" class="block py-2 px-4 mb-2 bg-blue-600 rounded">
+                <i class="fas fa-hand-holding-usd mr-2"></i>Loans
+            </a>
+            <a href="{{ url_for('admin.audit_logs') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-clipboard-list mr-2"></i>Audit Logs
+            </a>
+        </nav>
+    </aside>
+    
+    <main class="flex-1 p-6">
+        <h2 class="text-3xl font-bold mb-6">Loan Management</h2>
+        
+        <div class="bg-white p-6 rounded-lg shadow overflow-x-auto">
+            <table class="min-w-full">
+                <thead class="bg-gray-800 text-white">
+                    <tr>
+                        <th class="py-3 px-4 text-left">Date</th>
+                        <th class="py-3 px-4 text-left">Customer</th>
+                        <th class="py-3 px-4 text-left">Type</th>
+                        <th class="py-3 px-4 text-right">Amount</th>
+                        <th class="py-3 px-4 text-center">Duration</th>
+                        <th class="py-3 px-4 text-left">Purpose</th>
+                        <th class="py-3 px-4 text-center">Status</th>
+                        <th class="py-3 px-4 text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for loan in loans %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="py-3 px-4">{{ loan.created_at.strftime('%d %b %Y') }}</td>
+                        <td class="py-3 px-4">{{ loan.full_name }}</td>
+                        <td class="py-3 px-4">{{ loan.loan_type|title }}</td>
+                        <td class="py-3 px-4 text-right">₹{{ "%.2f"|format(loan.amount) }}</td>
+                        <td class="py-3 px-4 text-center">{{ loan.duration_months }}m</td>
+                        <td class="py-3 px-4">{{ loan.purpose[:50] }}...</td>
+                        <td class="py-3 px-4 text-center">
+                            <span class="px-2 py-1 rounded text-xs {% if loan.status == 'approved' %}bg-green-100 text-green-800{% elif loan.status == 'rejected' %}bg-red-100 text-red-800{% elif loan.status == 'disbursed' %}bg-blue-100 text-blue-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ loan.status|title }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            {% if loan.status == 'pending' %}
+                            <form method="POST" action="{{ url_for('admin.update_loan', loan_id=loan.loan_id, amount=loan.amount) }}" class="inline">
+                                <!-- Hidden field to send amount securely -->
+                                <input type="hidden" name="amount" value="{{ loan.amount }}">
+                                <input type="hidden" name="user_id" value="{{ loan.user_id }}">
+                                
+                                <button type="submit" name="status" value="approved" class="bg-green-500 text-white px-2 py-1 rounded text-xs mr-1 hover:bg-green-600">
+                                    Approve
+                                </button>
+                                <button type="submit" name="status" value="rejected" class="bg-red-500 text-white px-2 py-1 rounded text-xs hover:bg-red-600">
+                                    Reject
+                                </button>
+                            </form>
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="py-4 text-center text-gray-500">No loan applications found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

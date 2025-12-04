@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Transactions - Admin{% endblock %}
+
+{% block content %}
+<div class="flex">
+    <aside class="w-64 bg-gray-800 text-white min-h-screen p-4">
+        <div class="mb-8">
+            <h3 class="text-xl font-bold">Admin Panel</h3>
+        </div>
+        <nav>
+            <a href="{{ url_for('admin.dashboard') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+            </a>
+            <a href="{{ url_for('admin.customers') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-users mr-2"></i>Customers
+            </a>
+            <a href="{{ url_for('admin.transactions') }}" class="block py-2 px-4 mb-2 bg-blue-600 rounded">
+                <i class="fas fa-exchange-alt mr-2"></i>Transactions
+            </a>
+            <a href="{{ url_for('admin.loans') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-hand-holding-usd mr-2"></i>Loans
+            </a>
+            <a href="{{ url_for('admin.audit_logs') }}" class="block py-2 px-4 mb-2 hover:bg-gray-700 rounded">
+                <i class="fas fa-clipboard-list mr-2"></i>Audit Logs
+            </a>
+        </nav>
+    </aside>
+    
+    <main class="flex-1 p-6">
+        <h2 class="text-3xl font-bold mb-6">All Transactions</h2>
+        
+        <div class="bg-white p-6 rounded-lg shadow overflow-x-auto">
+            <table class="min-w-full">
+                <thead class="bg-gray-800 text-white">
+                    <tr>
+                        <th class="py-3 px-4 text-left">Date</th>
+                        <th class="py-3 px-4 text-left">Customer</th>
+                        <th class="py-3 px-4 text-left">Account</th>
+                        <th class="py-3 px-4 text-left">Type</th>
+                        <th class="py-3 px-4 text-right">Amount</th>
+                        <th class="py-3 px-4 text-left">Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="py-3 px-4">{{ txn.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+                        <td class="py-3 px-4">{{ txn.full_name }}</td>
+                        <td class="py-3 px-4">{{ txn.account_number }}</td>
+                        <td class="py-3 px-4">
+                            <span class="px-2 py-1 rounded text-xs {% if txn.transaction_type == 'deposit' %}bg-green-100 text-green-800{% elif txn.transaction_type == 'withdrawal' %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                                {{ txn.transaction_type|title }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-4 text-right">₹{{ "%.2f"|format(txn.amount) }}</td>
+                        <td class="py-3 px-4">{{ txn.description }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="py-4 text-center text-gray-500">No transactions found</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+{% endblock %}

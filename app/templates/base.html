@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Banking System{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body class="bg-gray-100 flex flex-col min-h-screen">
+    <main class="flex-1 pb-10">
+        {% if session.user_id %}
+        <nav class="bg-blue-600 text-white p-4 shadow-lg">
+            <div class="container mx-auto flex justify-between items-center">
+                <div class="text-xl font-bold">
+                    <i class="fas fa-university mr-2"></i>SecureBank
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span>Welcome, {{ session.full_name }}</span>
+                    <a href="{{ url_for('auth.logout') }}" class="bg-red-500 px-4 py-2 rounded hover:bg-red-600">
+                        <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                    </a>
+                </div>
+            </div>
+        </nav>
+        {% endif %}
+
+        <!-- Flash Messages -->
+        <div id="flash-messages" class="fixed top-4 left-4 z-50 space-y-2 w-72">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-msg p-4 rounded-lg shadow text-white
+                    {% if category == 'success' %} bg-green-600
+                    {% elif category == 'error' %} bg-red-600
+                    {% elif category == 'warning' %} bg-yellow-600
+                    {% else %} bg-blue-600 {% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-gray-800 text-white text-center fixed right-0 left-0 bottom-0 p-3 mt-8">
+        <p>&copy; 2024 SecureBank. All rights reserved.</p>
+    </footer>
+</body>
+
+<script>
+    setTimeout(() => {
+        document.querySelectorAll('.flash-msg').forEach(msg => {
+            msg.style.transition = "opacity 0.5s";
+            msg.style.opacity = "0";
+
+            setTimeout(() => msg.remove(), 500);
+        });
+    }, 3000); // 3 seconds
+</script>
+
+</html>

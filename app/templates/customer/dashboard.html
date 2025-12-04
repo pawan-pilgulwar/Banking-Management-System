@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div class="container mx-auto p-6">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <a href="{{ url_for('transaction.deposit') }}" class="bg-green-500 text-white p-6 rounded-lg shadow hover:bg-green-600 text-center">
+            <i class="fas fa-plus-circle text-4xl mb-2"></i>
+            <h3 class="text-xl font-bold">Deposit</h3>
+        </a>
+        
+        <a href="{{ url_for('transaction.withdraw') }}" class="bg-red-500 text-white p-6 rounded-lg shadow hover:bg-red-600 text-center">
+            <i class="fas fa-minus-circle text-4xl mb-2"></i>
+            <h3 class="text-xl font-bold">Withdraw</h3>
+        </a>
+        
+        <a href="{{ url_for('transaction.transfer') }}" class="bg-blue-500 text-white p-6 rounded-lg shadow hover:bg-blue-600 text-center">
+            <i class="fas fa-exchange-alt text-4xl mb-2"></i>
+            <h3 class="text-xl font-bold">Transfer</h3>
+        </a>
+        
+        <a href="{{ url_for('loan.apply') }}" class="bg-purple-500 text-white p-6 rounded-lg shadow hover:bg-purple-600 text-center">
+            <i class="fas fa-hand-holding-usd text-4xl mb-2"></i>
+            <h3 class="text-xl font-bold">Apply Loan</h3>
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                <i class="fas fa-wallet mr-2"></i>Account Details
+            </h2>
+            {% if account %}
+            <div class="space-y-2">
+                <p><strong>Account Number:</strong> {{ account.account_number }}</p>
+                <p><strong>Account Type:</strong> {{ account.account_type|title }}</p>
+                <p class="text-3xl font-bold text-green-600">₹{{ "%.2f"|format(account.balance) }}</p>
+                <p class="text-sm text-gray-600">Available Balance</p>
+            </div>
+            {% else %}
+            <p class="text-red-600">No account found</p>
+            {% endif %}
+        </div>
+        
+        <div class="bg-white p-6 rounded-lg shadow">
+            <h2 class="text-2xl font-bold mb-4 text-gray-800">
+                <i class="fas fa-id-card mr-2"></i>KYC Status
+            </h2>
+            {% if kyc_status == 'approved' %}
+            <div class="bg-green-100 border-l-4 border-green-500 p-4">
+                <p class="text-green-700"><i class="fas fa-check-circle mr-2"></i>KYC Approved</p>
+            </div>
+            {% elif kyc_status == 'pending' %}
+            <div class="bg-yellow-100 border-l-4 border-yellow-500 p-4">
+                <p class="text-yellow-700"><i class="fas fa-clock mr-2"></i>KYC Pending Review</p>
+            </div>
+            {% elif kyc_status == 'rejected' %}
+            <div class="bg-red-100 border-l-4 border-red-500 p-4">
+                <p class="text-red-700"><i class="fas fa-times-circle mr-2"></i>KYC Rejected</p>
+            </div>
+            {% else %}
+            <div class="bg-blue-100 border-l-4 border-blue-500 p-4">
+                <p class="text-blue-700 mb-2">KYC not submitted</p>
+                <a href="{{ url_for('kyc.submit') }}" class="text-blue-600 hover:underline">
+                    <i class="fas fa-arrow-right mr-1"></i>Submit KYC Now
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="bg-white p-6 rounded-lg shadow mt-6">
+        <div class="flex justify-between items-center mb-4">
+            <h2 class="text-2xl font-bold text-gray-800">
+                <i class="fas fa-history mr-2"></i>Recent Transactions
+            </h2>
+            <a href="{{ url_for('customer.statement') }}" class="text-blue-600 hover:underline">View All</a>
+        </div>
+        
+        <div class="overflow-x-auto">
+            <table class="min-w-full">
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="py-2 px-4 text-left">Date</th>
+                        <th class="py-2 px-4 text-left">Type</th>
+                        <th class="py-2 px-4 text-left">Description</th>
+                        <th class="py-2 px-4 text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for txn in transactions %}
+                    <tr class="border-b hover:bg-gray-50">
+                        <td class="py-2 px-4">{{ txn.created_at.strftime('%d %b, %I:%M %p') }}</td>
+                        <td class="py-2 px-4">
+                            <span class="px-2 py-1 rounded text-xs {% if txn.transaction_type == 'deposit' %}bg-green-100 text-green-800{% elif txn.transaction_type == 'withdrawal' %}bg-red-100 text-red-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                                {{ txn.transaction_type|title }}
+                            </span>
+                        </td>
+                        <td class="py-2 px-4">{{ txn.description }}</td>
+                        <td class="py-2 px-4 text-right {% if txn.transaction_type == 'deposit' %}text-green-600{% else %}text-red-600{% endif %}">
+                            {{ "+" if txn.transaction_type == 'deposit' else "-" }}₹{{ "%.2f"|format(txn.amount) }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="py-4 text-center text-gray-500">No transactions yet</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <a href="{{ url_for('customer.statement') }}" class="bg-white p-4 rounded-lg shadow hover:shadow-lg transition text-center">
+            <i class="fas fa-file-invoice text-3xl text-blue-600 mb-2"></i>
+            <h3 class="font-bold">View Statement</h3>
+        </a>
+        
+        <a href="{{ url_for('loan.my_loans') }}" class="bg-white p-4 rounded-lg shadow hover:shadow-lg transition text-center">
+            <i class="fas fa-list text-3xl text-purple-600 mb-2"></i>
+            <h3 class="font-bold">My Loans</h3>
+        </a>
+    </div>
+</div>
+{% endblock %}
