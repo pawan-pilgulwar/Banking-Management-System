@@ -41,7 +41,7 @@ def send_email(to_email, subject, body, user_id=None):
         
         server = smtplib.SMTP(Config.SMTP_SERVER, Config.SMTP_PORT)
         server.starttls()
-        server.login(Config.SMTP_EMAIL, Config.SMTP_PASSWORD)
+        server.login(Config.SMTP_USERNAME, Config.SMTP_PASSWORD)
         text = msg.as_string()
         server.sendmail(Config.SMTP_EMAIL, to_email, text)
         server.quit()

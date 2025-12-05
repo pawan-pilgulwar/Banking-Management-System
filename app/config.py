@@ -27,6 +27,7 @@ class Config:
     # Email Configuration (SMTP)
     SMTP_SERVER = os.environ.get('SMTP_SERVER') or 'smtp.gmail.com'
     SMTP_PORT = int(os.environ.get('SMTP_PORT') or 587)
+    SMTP_USERNAME = os.environ.get('SMTP_USERNAME')
     SMTP_EMAIL = os.environ.get('SMTP_EMAIL') or 'pawanpilgulwar@gmail.com'
     SMTP_PASSWORD = os.environ.get('SMTP_PASSWORD') or 'zplu tmlh hxhb ykkn'
     
